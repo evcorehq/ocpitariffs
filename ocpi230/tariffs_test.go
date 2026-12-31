@@ -89,6 +89,19 @@ func TestGetList_KeepsThePage(t *testing.T) {
 	}
 }
 
+// The request says that it starts at offset 0, so its URL must say so too.
+func TestGetList_RefusesAnEndpointWithAPage(t *testing.T) {
+	t.Parallel()
+
+	sent := ocpi230.NewGetList(ocpi230http.PageRequest{})
+	address := must[types.URL](t)(types.NewURL(endpoint + "?offset=100"))
+
+	text, err := sent.URL(address)
+	if text != "" || !errors.Is(err, types.ErrInvalidValue) {
+		t.Errorf("got %q, %v", text, err)
+	}
+}
+
 // checkRead checks that ParseSender reads want from path and query.
 func checkRead(
 	t *testing.T, want ocpi230.GetList, path string, query url.Values,
@@ -161,7 +174,7 @@ func checkSender(t *testing.T, method, path, rawQuery string) {
 
 // checkListed checks that got is a zero value, and that err is one that the
 // parsers list.
-func checkListed(t *testing.T, got any, err error) {
+func checkListed[R any](t *testing.T, got R, err error) {
 	t.Helper()
 
 	checkRefused(
@@ -171,11 +184,12 @@ func checkListed(t *testing.T, got any, err error) {
 	)
 }
 
-// checkRefused checks that err is one of kinds, and that got is a zero value.
-func checkRefused(t *testing.T, got any, err error, kinds ...error) {
+// checkRefused checks that err is one of kinds, and that got is a zero value: a
+// [ocpi230.Request] must be nil, not a request without values.
+func checkRefused[R any](t *testing.T, got R, err error, kinds ...error) {
 	t.Helper()
 
-	if got != nil && !reflect.ValueOf(got).IsZero() {
+	if !reflect.ValueOf(&got).Elem().IsZero() {
 		t.Errorf("got %v with the error %v", got, err)
 	}
 

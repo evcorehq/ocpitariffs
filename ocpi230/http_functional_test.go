@@ -156,3 +156,21 @@ func TestHTTPRequest_RefusesAWrongMessage(t *testing.T) {
 		t.Errorf("got %v, %v, want a wrong query", found, err)
 	}
 }
+
+// The Sender Interface has no request with a body.
+func TestReadSenderRequest_ReadsNoBody(t *testing.T) {
+	t.Parallel()
+
+	const text = "{}"
+
+	body := strings.NewReader(text)
+	received := httptest.NewRequestWithContext(
+		t.Context(), http.MethodPost, "/", body,
+	)
+
+	_, err := ocpi230.ReadSenderRequest(received)
+	if !errors.Is(err, ocpi230http.ErrMethodNotAllowed) ||
+		body.Len() != len(text) {
+		t.Errorf("got %v, with %d bytes left", err, body.Len())
+	}
+}

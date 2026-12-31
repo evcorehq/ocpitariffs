@@ -151,7 +151,7 @@ func checkReceiver(t *testing.T, method, path, body string) {
 func checkDots(t *testing.T, err error) {
 	t.Helper()
 
-	checkRefused(t, nil, err, types.ErrInvalidValue)
+	checkRefused[any](t, nil, err, types.ErrInvalidValue)
 
 	if slices.ContainsFunc(
 		types.ValidationErrors(err), func(fault *types.ValidationError) bool {

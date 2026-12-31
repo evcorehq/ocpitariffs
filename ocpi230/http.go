@@ -40,5 +40,5 @@ func ReadReceiverRequest(received *http.Request) (Request, error) {
 		method, path string, _ url.Values, body json.RawMessage,
 	) (Request, error) {
 		return ParseReceiver(method, path, body)
-	})
+	}, http.MethodPut)
 }
